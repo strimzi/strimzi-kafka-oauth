@@ -58,6 +58,25 @@ public class ReloadableSSLSocketFactoryTest {
     }
 
     @Test
+    public void testReloadsWhenOnlyTruststoreSizeChanges() throws Exception {
+        File file = createTempTruststoreFile();
+        long modified = System.currentTimeMillis();
+        Assert.assertTrue(file.setLastModified(modified));
+
+        AtomicInteger calls = new AtomicInteger();
+        ReloadableSSLSocketFactory factory = new ReloadableSSLSocketFactory(file, countingSupplier(calls));
+        SSLSocketFactory delegate = factory.currentDelegate();
+
+        // change the content size, but keep the modification time the same
+        Files.writeString(file.toPath(), "placeholder with a different size");
+        Assert.assertTrue(file.setLastModified(modified));
+        factory.createSocket().close();
+
+        Assert.assertEquals("Delegate should have been recreated", 2, calls.get());
+        Assert.assertNotSame(delegate, factory.currentDelegate());
+    }
+
+    @Test
     public void testFailedReloadKeepsPreviousFactory() throws Exception {
         File file = createTempTruststoreFile();
         long modified = System.currentTimeMillis();
