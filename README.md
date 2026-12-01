@@ -1547,6 +1547,9 @@ You can also use PEM certificates:
 
 _(Use always only one of the `oauth.ssl.truststore.location` and `oauth.ssl.truststore.certificates` options)._
 
+A truststore configured using `oauth.ssl.truststore.location` is reloaded at runtime. When the truststore file's last modification time or size changes, it is re-read the next time a connection to the authorization server is opened. This allows a rotated CA certificate to take effect without restarting the Kafka Broker or the client.
+If reloading fails, for example because the file is missing or only partially written, the previously loaded truststore remains in use, and a warning is logged. The reload is attempted again when the file changes again.
+
 You may want to explicitly set the random number implementation provider to use a non-default one:
 - `oauth.ssl.secure.random.implementation` (e.g.: "SHA1PRNG")
 
